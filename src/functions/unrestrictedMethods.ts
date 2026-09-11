@@ -62,8 +62,8 @@ export const zond_call = async (provider: EIP6963ProviderDetail) => {
     method: UNRESTRICTED_METHODS.ZOND_CALL,
     params: [
       {
-        from: "Z208318ecd68f26726CE7C54b29CaBA94584969B6",
-        to: "Z20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c",
+        from: "Q208318ecd68f26726CE7C54b29CaBA94584969B6",
+        to: "Q20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c",
         accessList: [],
         blobVersionedHashes: [],
         blobs: [],
@@ -88,8 +88,8 @@ export const zond_estimateGas = async (provider: EIP6963ProviderDetail) => {
     method: UNRESTRICTED_METHODS.ZOND_ESTIMATE_GAS,
     params: [
       {
-        from: "Z208318ecd68f26726CE7C54b29CaBA94584969B6",
-        to: "Z20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c",
+        from: "Q208318ecd68f26726CE7C54b29CaBA94584969B6",
+        to: "Q20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c",
         value: "0x1",
       },
     ],
@@ -116,7 +116,7 @@ export const zond_gasPrice = async (provider: EIP6963ProviderDetail) => {
 export const zond_getBalance = async (provider: EIP6963ProviderDetail) => {
   const balance = await provider.provider.request({
     method: UNRESTRICTED_METHODS.ZOND_GET_BALANCE,
-    params: ["Z20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
+    params: ["Q20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
   });
   return balance;
 };
@@ -167,7 +167,7 @@ export const zond_getBlockTransactionCountByNumber = async (
 export const zond_getCode = async (provider: EIP6963ProviderDetail) => {
   const code = await provider.provider.request({
     method: UNRESTRICTED_METHODS.ZOND_GET_CODE,
-    params: ["Z20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
+    params: ["Q20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
   });
   return code;
 };
@@ -208,7 +208,7 @@ export const zond_getLogs = async (provider: EIP6963ProviderDetail) => {
 export const zond_getProof = async (provider: EIP6963ProviderDetail) => {
   const accountProof = await provider.provider.request({
     method: UNRESTRICTED_METHODS.ZOND_GET_PROOF,
-    params: ["Z20D20b8026B8F02540246f58120ddAAf35AECD9B", [], "latest"],
+    params: ["Q20D20b8026B8F02540246f58120ddAAf35AECD9B", [], "latest"],
   });
   return accountProof;
 };
@@ -216,7 +216,7 @@ export const zond_getProof = async (provider: EIP6963ProviderDetail) => {
 export const zond_getStorageAt = async (provider: EIP6963ProviderDetail) => {
   const storageAt = await provider.provider.request({
     method: UNRESTRICTED_METHODS.ZOND_GET_STORAGE_AT,
-    params: ["Z20D20b8026B8F02540246f58120ddAAf35AECD9B", "0x0", "latest"],
+    params: ["Q20D20b8026B8F02540246f58120ddAAf35AECD9B", "0x0", "latest"],
   });
   return storageAt;
 };
@@ -261,7 +261,7 @@ export const zond_getTransactionCount = async (
 ) => {
   const transactionCount = await provider.provider.request({
     method: UNRESTRICTED_METHODS.ZOND_GET_TRANSACTION_COUNT,
-    params: ["Z20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
+    params: ["Q20E7Bde67f00EA38ABb2aC57e1B0DD93f518446c", "latest"],
   });
   return transactionCount;
 };
@@ -293,7 +293,7 @@ export const zond_newFilter = async (provider: EIP6963ProviderDetail) => {
       {
         fromBlock: "latest",
         toBlock: "latest",
-        address: "Z208318ecd68f26726CE7C54b29CaBA94584969B6",
+        address: "Q208318ecd68f26726CE7C54b29CaBA94584969B6",
         topics: [],
       },
     ],
