@@ -13,12 +13,9 @@ export const SelectedWallet = () => {
   const { selectedWallet, selectedAccount, disconnectWallet } =
     useWalletProvider();
 
-  const upperAfterLastTwo =
-    (selectedAccount?.slice(0, 2) ?? "") + selectedAccount?.slice(2);
-  const formattedAccountAddress = `${upperAfterLastTwo.substring(
-    0,
-    6
-  )} ... ${upperAfterLastTwo.substring(36)}`;
+  const formattedAccountAddress = selectedAccount
+    ? `${selectedAccount.slice(0, 8)}…${selectedAccount.slice(-8)}`
+    : "";
 
   return (
     selectedAccount && (

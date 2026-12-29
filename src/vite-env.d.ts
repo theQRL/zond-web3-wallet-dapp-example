@@ -42,7 +42,7 @@ type EIP6963AnnounceProviderEvent = {
   };
 };
 
-// An error object with optional properties, commonly encountered when handling zond_requestAccounts errors.
+// An error object with optional properties, commonly encountered with provider requests.
 interface WalletError {
   code?: string;
   message?: string;
