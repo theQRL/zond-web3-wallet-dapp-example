@@ -1,7 +1,7 @@
 import { PropsWithChildren, useCallback, useEffect, useState } from "react";
 import { WalletProviderContext } from "@/contexts/walletProviderContext";
-import { wallet_revokePermissions } from "@/functions/unrestrictedMethods";
-import { zond_requestAccounts } from "@/functions/restrictedMethods";
+import { revokePermissions } from "@/functions/unrestrictedMethods";
+import { requestAccounts } from "@/functions/restrictedMethods";
 
 // Extending the global WindowEventMap interface with the custom eip6963:announceProvider event
 declare global {
@@ -30,16 +30,6 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(() => {
     const savedSelectedWalletRdns = localStorage.getItem("selectedWalletRdns");
-    const savedSelectedAccountByWalletRdns = localStorage.getItem(
-      "selectedAccountByWalletRdns"
-    );
-
-    if (savedSelectedAccountByWalletRdns) {
-      setSelectedAccountByWalletRdns(
-        JSON.parse(savedSelectedAccountByWalletRdns)
-      );
-    }
-
     function onAnnouncement(event: EIP6963AnnounceProviderEvent) {
       setWallets((currentWallets) => ({
         ...currentWallets,
@@ -51,6 +41,23 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
         event.detail.info.rdns === savedSelectedWalletRdns
       ) {
         setSelectedWalletRdns(savedSelectedWalletRdns);
+        event.detail.provider
+          .request({ method: "qrl_accounts", params: [] })
+          .then((accounts) => {
+            const first = Array.isArray(accounts) && typeof accounts[0] === "string"
+              ? accounts[0]
+              : null;
+            setSelectedAccountByWalletRdns((current) => ({
+              ...current,
+              [event.detail.info.rdns]: first,
+            }));
+          })
+          .catch(() => {
+            setSelectedAccountByWalletRdns((current) => ({
+              ...current,
+              [event.detail.info.rdns]: null,
+            }));
+          });
       }
     }
 
@@ -75,7 +82,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
       localStorage.removeItem("selectedWalletRdns");
 
       try {
-        await wallet_revokePermissions(wallet);
+        await revokePermissions(wallet);
         return "";
       } catch (error) {
         console.error("Failed to revoke permissions:", error);
@@ -85,10 +92,9 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
   const connectWallet = useCallback(
     async (walletRdns: string) => {
-      await disconnectWallet();
       try {
         const wallet = wallets[walletRdns];
-        const accounts = (await zond_requestAccounts(wallet)) as string[];
+        const accounts = (await requestAccounts(wallet)) as string[];
 
         if (accounts?.[0]) {
           setSelectedWalletRdns(wallet.info.rdns);
@@ -98,13 +104,6 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
           }));
 
           localStorage.setItem("selectedWalletRdns", wallet.info.rdns);
-          localStorage.setItem(
-            "selectedAccountByWalletRdns",
-            JSON.stringify({
-              ...selectedAccountByWalletRdns,
-              [wallet.info.rdns]: accounts[0],
-            })
-          );
         }
         return accounts;
       } catch (error) {
@@ -115,7 +114,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
         );
       }
     },
-    [disconnectWallet, wallets, selectedAccountByWalletRdns]
+    [wallets]
   );
 
   const contextValue: WalletProviderContext = {

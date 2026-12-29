@@ -1,6 +1,6 @@
 {
-  "name": "zond-web3-wallet-dapp-example",
-  "description": "A dApp web application for demonstrating the connectivity to the Zond Web3 Wallet web extension",
+  "name": "qrl-web3-wallet-dapp-example",
+  "description": "A dApp example for the QRL v2.0 Web3 Wallet",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test tests/*.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -42,7 +43,6 @@
     "vite": "^6.3.5"
   },
   "keywords": [
-    "zond",
     "blockchain",
     "wallet",
     "dapp",

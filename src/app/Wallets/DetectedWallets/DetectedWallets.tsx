@@ -16,7 +16,7 @@ export const DetectedWallets = () => {
       type="single"
       collapsible
       className="w-full"
-      defaultValue="ZondWeb3Wallet"
+      defaultValue="QRLWeb3Wallet"
     >
       {Object.keys(wallets).length > 0 ? (
         Object.values(wallets).map((provider: EIP6963ProviderDetail) => (
