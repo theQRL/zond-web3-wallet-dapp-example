@@ -1,4 +1,4 @@
-import { PropsWithChildren, useCallback, useEffect, useState } from "react";
+import { PropsWithChildren, useCallback, useEffect, useRef, useState } from "react";
 import { WalletProviderContext } from "@/contexts/walletProviderContext";
 import { revokePermissions } from "@/functions/unrestrictedMethods";
 import { requestAccounts } from "@/functions/restrictedMethods";
@@ -19,6 +19,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
   );
   const [selectedAccountByWalletRdns, setSelectedAccountByWalletRdns] =
     useState<SelectedAccountByWallet>({});
+  const accountRequestVersion = useRef(0);
 
   const [response, setResponse] = useState("");
   const writeResponse = (newResponse: string) => setResponse(newResponse);
@@ -38,12 +39,14 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
       if (
         savedSelectedWalletRdns &&
-        event.detail.info.rdns === savedSelectedWalletRdns
+        event.detail.info.rdns === savedSelectedWalletRdns &&
+        accountRequestVersion.current === 0
       ) {
         setSelectedWalletRdns(savedSelectedWalletRdns);
         event.detail.provider
           .request({ method: "qrl_accounts", params: [] })
           .then((accounts) => {
+            if (accountRequestVersion.current !== 0) return;
             const first = Array.isArray(accounts) && typeof accounts[0] === "string"
               ? accounts[0]
               : null;
@@ -53,6 +56,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
             }));
           })
           .catch(() => {
+            if (accountRequestVersion.current !== 0) return;
             setSelectedAccountByWalletRdns((current) => ({
               ...current,
               [event.detail.info.rdns]: null,
@@ -69,6 +73,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   const disconnectWallet = useCallback(async () => {
+    accountRequestVersion.current += 1;
     clearResponse();
     clearError();
     if (selectedWalletRdns) {
@@ -92,9 +97,13 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
   const connectWallet = useCallback(
     async (walletRdns: string) => {
+      const requestVersion = ++accountRequestVersion.current;
+      clearResponse();
+      clearError();
       try {
         const wallet = wallets[walletRdns];
         const accounts = (await requestAccounts(wallet)) as string[];
+        if (requestVersion !== accountRequestVersion.current) return accounts;
 
         if (accounts?.[0]) {
           setSelectedWalletRdns(wallet.info.rdns);
@@ -107,6 +116,7 @@ export const WalletProvider: React.FC<PropsWithChildren> = ({ children }) => {
         }
         return accounts;
       } catch (error) {
+        if (requestVersion !== accountRequestVersion.current) return;
         console.error("Failed to connect to provider:", error);
         const walletError: WalletError = error as WalletError;
         writeError(

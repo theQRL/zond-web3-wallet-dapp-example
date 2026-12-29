@@ -4,6 +4,8 @@ A small React dApp that discovers EIP-6963 wallets and demonstrates EIP-1193 req
 
 ## Run locally
 
+Requires Node.js 22.18 or later on the Node 22 line, or Node.js 23.6 or later, for the test script's direct TypeScript imports.
+
 Use a Chromium browser with the latest QRL Web3 Wallet installed. The wallet includes the **QRL v2.0 RC1 Testnet** (chain ID `32382`, or `0x7e7e`). Its public RPC URL is `https://rc1-rpc.qrl.dev:8545`.
 
 ```sh
